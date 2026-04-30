@@ -1,0 +1,133 @@
+CREATE DATABASE IF NOT EXISTS ipcr_system
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_general_ci;
+
+USE ipcr_system;
+
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- ======================================================
+-- LOGIN PERIODS
+-- ======================================================
+
+CREATE TABLE login_periods (
+    id INT NOT NULL AUTO_INCREMENT,
+    month VARCHAR(20) NOT NULL,
+    year INT NOT NULL,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB;
+
+-- ======================================================
+-- USERS (UPDATED STRUCTURE)
+-- ======================================================
+
+CREATE TABLE users (
+    id INT NOT NULL AUTO_INCREMENT,
+    full_name VARCHAR(150) NOT NULL,
+    position VARCHAR(150) NOT NULL,
+    division VARCHAR(150) NOT NULL,
+    role ENUM('admin','moderator','user') DEFAULT 'user',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY unique_full_name (full_name)
+) ENGINE=InnoDB;
+
+-- ======================================================
+-- TASKS
+-- ======================================================
+
+CREATE TABLE tasks (
+    id INT NOT NULL AUTO_INCREMENT,
+    task_code VARCHAR(10) NOT NULL,
+    task_title TEXT NOT NULL,
+    output_category VARCHAR(255),
+    success_indicator TEXT,
+    qet_quality VARCHAR(100),
+    qet_efficiency VARCHAR(100),
+    qet_timeliness VARCHAR(100),
+    PRIMARY KEY (id),
+    UNIQUE KEY unique_task_code (task_code)
+) ENGINE=InnoDB;
+
+-- ======================================================
+-- RATING MATRIX
+-- ======================================================
+
+CREATE TABLE rating_matrix (
+    id INT NOT NULL AUTO_INCREMENT,
+    category ENUM('Q','E','T') NOT NULL,
+    input_value VARCHAR(100) NOT NULL,
+    rating TINYINT NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY unique_matrix (category, input_value)
+) ENGINE=InnoDB;
+
+-- ======================================================
+-- TASK PERFORMANCE STANDARDS
+-- ======================================================
+
+CREATE TABLE task_performance_standards (
+    id INT NOT NULL AUTO_INCREMENT,
+    task_id INT NOT NULL,
+    rating_level INT NOT NULL,
+    accomplishment_text TEXT NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY unique_standard (task_id, rating_level),
+    CONSTRAINT fk_tps_task
+        FOREIGN KEY (task_id)
+        REFERENCES tasks(id)
+        ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ======================================================
+-- USER TASK ASSIGNMENTS
+-- ======================================================
+
+CREATE TABLE user_tasks (
+    id INT NOT NULL AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    task_id INT NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY unique_user_task (user_id, task_id),
+    CONSTRAINT fk_user_tasks_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(id)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_user_tasks_task
+        FOREIGN KEY (task_id)
+        REFERENCES tasks(id)
+        ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ======================================================
+-- TASK ACCOMPLISHMENTS
+-- ======================================================
+
+CREATE TABLE task_accomplishments (
+    id INT NOT NULL AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    task_id INT NOT NULL,
+    period_id INT NOT NULL,
+    q_input VARCHAR(100),
+    e_input VARCHAR(100),
+    t_input VARCHAR(100),
+    q_rating TINYINT,
+    e_rating TINYINT,
+    t_rating TINYINT,
+    final_rating DECIMAL(3,2),
+    actual_accomplishment TEXT,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY unique_accomplishment (user_id, task_id, period_id),
+    CONSTRAINT fk_accomp_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(id),
+    CONSTRAINT fk_accomp_task
+        FOREIGN KEY (task_id)
+        REFERENCES tasks(id),
+    CONSTRAINT fk_accomp_period
+        FOREIGN KEY (period_id)
+        REFERENCES login_periods(id)
+) ENGINE=InnoDB;
+
+SET FOREIGN_KEY_CHECKS = 1;

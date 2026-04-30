@@ -1,0 +1,205 @@
+-- ------------------------------
+-- 1. Create Database
+-- ------------------------------
+CREATE DATABASE IF NOT EXISTS ditso;
+USE ditso;
+
+-- ------------------------------
+-- 2. Create Tables
+-- ------------------------------
+CREATE TABLE major_final_outputs (
+    mfo_id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    related_docs TEXT
+);
+
+CREATE TABLE success_indicators (
+    si_id INT AUTO_INCREMENT PRIMARY KEY,
+    mfo_id INT NOT NULL,
+    code VARCHAR(10),
+    description TEXT,
+    due_date_timeline VARCHAR(255),
+    FOREIGN KEY (mfo_id) REFERENCES major_final_outputs(mfo_id) ON DELETE CASCADE
+);
+
+CREATE TABLE ditso_rating_matrix (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    success_indicator VARCHAR(255),
+    category CHAR(1),
+    input_value TEXT,
+    rating INT
+);
+
+CREATE TABLE performance_ratings (
+    pr_id INT AUTO_INCREMENT PRIMARY KEY,
+    si_id INT NOT NULL,
+    rating INT,
+    quality VARCHAR(255),
+    efficiency VARCHAR(255),
+    timeliness VARCHAR(255),
+    FOREIGN KEY (si_id) REFERENCES success_indicators(si_id) ON DELETE CASCADE
+);
+
+CREATE TABLE other_functions (
+    of_id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    related_docs TEXT
+);
+
+CREATE TABLE other_success_indicators (
+    osi_id INT AUTO_INCREMENT PRIMARY KEY,
+    of_id INT NOT NULL,
+    code VARCHAR(10),
+    description TEXT,
+    due_date_timeline VARCHAR(255),
+    FOREIGN KEY (of_id) REFERENCES other_functions(of_id) ON DELETE CASCADE
+);
+
+CREATE TABLE other_performance_ratings (
+    opr_id INT AUTO_INCREMENT PRIMARY KEY,
+    osi_id INT NOT NULL,
+    rating INT,
+    quality VARCHAR(255),
+    efficiency VARCHAR(255),
+    timeliness VARCHAR(255),
+    FOREIGN KEY (osi_id) REFERENCES other_success_indicators(osi_id) ON DELETE CASCADE
+);
+
+CREATE TABLE `task_accomplishments` (
+    `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    `user_id` INT NOT NULL,
+    `task_id` INT NOT NULL,
+    `period_id` INT NOT NULL,
+    `actual_accomplishment` TEXT,
+    `q_rating` TINYINT,
+    `e_rating` TINYINT,
+    `t_rating` TINYINT,
+    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY `user_task_period` (`user_id`, `task_id`, `period_id`)
+);
+
+-- ------------------------------
+-- 3. Insert Major Final Outputs
+-- ------------------------------
+INSERT INTO major_final_outputs (title, related_docs) VALUES
+('Wide Area Network (WAN), Local Area Network (LAN) and Telephone System Uptime', 'Server and Network Monitoring Report, ITSD Ticket'),
+('ICT Equipment Preventive Maintenance Plan', 'Preventive Maintenance Schedule, Preventive Maintenance Report'),
+('Resolved ICT Problems', 'Job Sheet, Help Desk Report, ITSD Ticket'),
+('Processed Application Systems and Software Installation/Update Requests', 'Job Sheet, Help Desk Report'),
+('Processed ICT Service Requests', 'Duly Accomplished Request Form, ITSD Ticket, Job Sheet'),
+('Database Backup', 'N/A'),
+('Facilitated ICT Equipment and Software Acquisition and Disposal', 'Duly Accomplished Request Form, ITSD Ticket, Inspection Report, ICT Equipment Disposal Report'),
+('Reports', 'Various Reports');
+
+-- ------------------------------
+-- 4. Insert Success Indicators
+-- ------------------------------
+-- MFO 1: WAN, LAN, Telephone System Uptime
+INSERT INTO success_indicators (mfo_id, code, description, due_date_timeline) VALUES
+(1,'1.1','100% of WAN, LAN and telephone system connectivity were checked at least once a day','once a day'),
+(1,'1.2','100% of WAN, LAN and telephone system connectivity error/s encountered were logged/recorded in 2 hours upon discovery or receipt of notification','2 hours'),
+(1,'1.3','100% of WAN, LAN and telephone system connectivity error/s encountered were resolved in 4 hours upon discovery','4 hours'),
+(1,'1.4','100% of the WAN, LAN and telephone system connectivity error/s that cannot be resolved were reported to the RITSO/IMS in 2 hours upon assessment and troubleshooting','2 hours');
+
+-- MFO 2: ICT Equipment Preventive Maintenance Plan
+INSERT INTO success_indicators (mfo_id, code, description, due_date_timeline) VALUES
+(2,'2.1','Draft Preventive Maintenance Schedule of ICT equipment were submitted with minor revisions to the DE for approval on the deadline','5th working day of every quarter'),
+(2,'2.2','100% of the affected offices were notified on the scheduled Preventive Maintenance of ICT equipment 2 working days prior to the schedule','2 working days'),
+(2,'2.3','100% of the ICT equipment scheduled for Preventive Maintenance were completed as scheduled','as scheduled');
+
+-- MFO 3: Resolved ICT Problems
+INSERT INTO success_indicators (mfo_id, code, description, due_date_timeline) VALUES
+(3,'3.1','100% of the reported incidents were responded, assessed and logged/recorded in 2 hours upon notification','2 hours'),
+(3,'3.2','100% of the reported incidents were resolved (or provided with recommendations) in 4 hours upon notification','4 hours'),
+(3,'3.3','100% of the reported problems that cannot be resolved were escalated to the RITSO/IMS in 2 hours after assessment and troubleshooting','2 hours');
+
+-- MFO 4: Processed Application Systems and Software Requests
+INSERT INTO success_indicators (mfo_id, code, description, due_date_timeline) VALUES
+(4,'4.1','100% of the requests for application systems and software installation/update were responded, assessed and logged/recorded in 2 hours upon receipt of the request form','2 hours'),
+(4,'4.2','100% of the requests for application systems and software installation/update were processed in 4 hours upon receipt of the request form','4 hours');
+
+-- MFO 5: Processed ICT Service Requests
+INSERT INTO success_indicators (mfo_id, code, description, due_date_timeline) VALUES
+(5,'5.1','100% of the requests for internet and internal/external email access were evaluated in 4 hours upon receipt of the request form signed by the DE','4 hours'),
+(5,'5.2','100% of the requests for internet and internal/external email access were logged to the IT Service Desk in 4 hours upon receipt of the request form','4 hours'),
+(5,'5.3','100% of the requests for telephone units/telephone features activation were processed in 3 working days upon receipt of the request form approved by the DE','3 working days'),
+(5,'5.4','100% of the requests for setting-up of equipment for training, CPE, BAC livestreaming, online meetings, etc. were prepared/facilitated as scheduled','as scheduled');
+
+-- MFO 6: Database Backup
+INSERT INTO success_indicators (mfo_id, code, description, due_date_timeline) VALUES
+(6,'6.1','100% of the databases were backed-up twice a day','twice a day (12 noon and after office hours)'),
+(6,'6.2','100% of the database backups were transferred to an external storage device every after daily backup','every after daily backup'),
+(6,'6.3','100% of the latest database backups were submitted to the RO on the deadline','on the 16th day of the month');
+
+-- MFO 7: Facilitated ICT Equipment and Software Acquisition and Disposal
+INSERT INTO success_indicators (mfo_id, code, description, due_date_timeline) VALUES
+(7,'7.1','100% of the requests for IMS certification and/or specifications of ICT equipment and software were assessed, evaluated and forwarded to the DE for approval in 4 hours upon receipt of the request form','4 hours'),
+(7,'7.2','100% of the requests for IMS certification and/or specifications of ICT equipment and software were logged to the IT Service Desk in 4 hours upon receipt of the request form approved by the DE','4 hours'),
+(7,'7.3','100% of the requests for inspection of newly delivered ICT equipment and software were inspected and issued an Inspection Report in 3 working days','3 working days'),
+(7,'7.4','100% of the requests for inspection of ICT equipment were inspected and issued a report for disposal in 3 working days','3 working days');
+
+-- MFO 8: Reports
+INSERT INTO success_indicators (mfo_id, code, description, due_date_timeline) VALUES
+(8,'8.1','Server and Network Monitoring Reports were submitted to RITSO with minor revisions on the deadline','on the 5th working day of the following month'),
+(8,'8.2','Preventive Maintenance Reports for Datacenter and Floor Distributors (Servers and Network Equipment) were submitted to RITSO with minor revisions on the deadline','on the 5th working day of the following month'),
+(8,'8.3','Preventive Maintenance Reports for Workstations were submitted to RITSO with minor revisions on the deadline','on the 5th working day of the following month'),
+(8,'8.4','Help Desk Reports were submitted to RITSO with minor revisions on the deadline','on the 5th working day of the following month'),
+(8,'8.5','Application Systems Implementation Reports were submitted to RITSO with minor revisions on the deadline','on the 5th working day of the following month'),
+(8,'8.6','ICT Equipment Inventory Reports were submitted to IMS by uploading them to the RITSO-IMS Collaboration Site with minor revisions on the deadline','3rd working day of the following month'),
+(8,'8.7','ICT Software Inventory Reports were submitted to IMS by uploading them to the RITSO-IMS Collaboration Site with minor revisions on the deadline','1st working day of every quarter');
+
+-- ------------------------------
+-- 5. Insert BAC-TWG Other Functions
+-- ------------------------------
+INSERT INTO other_functions (title, related_docs) VALUES
+('BAC – TWG Evaluation','BAC – TWG Evaluation Sheet, Post – Qualification Report');
+
+-- BAC-TWG Success Indicators
+INSERT INTO other_success_indicators (of_id, code, description, due_date_timeline) VALUES
+(1,'9.1','100% of the Requests for Quotation (RFQ) concerning ICT resources (goods) and services were issued evaluation reports with minor revisions on the deadline','7 calendar days upon receipt or after the opening of bids'),
+(1,'9.2','100% of the Contracts under Competitive Bidding concerning ICT resources (goods) and services were issued evaluation reports with minor revisions on the deadline','7 calendar days upon receipt or after the opening of bids');
+
+-- ------------------------------
+-- 6. Insert Performance Ratings
+-- ------------------------------
+-- Note: This pattern should be repeated for all SI and OSI IDs
+-- For brevity, example for MFO 1 SI 1.1–1.4
+INSERT INTO performance_ratings (si_id, rating, quality, efficiency, timeliness) VALUES
+(1,5,'N/A','100%','more than twice a day'),
+(1,4,'N/A','90-99.99%','twice a day'),
+(1,3,'N/A','80-89.99%','once a day'),
+(1,2,'N/A','70-79.99%','N/A'),
+(1,1,'N/A','below 70%','not checked'),
+
+(2,5,'N/A','100%','less than 1 hour'),
+(2,4,'N/A','90-99.99%','1 hour'),
+(2,3,'N/A','80-89.99%','2 hour'),
+(2,2,'N/A','70-79.99%','3 hour'),
+(2,1,'N/A','below 70%','beyond 3 hours'),
+
+(3,5,'N/A','100%','less than 3 hours'),
+(3,4,'N/A','90-99.99%','3 hours'),
+(3,3,'N/A','80-89.99%','4 hours'),
+(3,2,'N/A','70-79.99%','5 hours'),
+(3,1,'N/A','below 70%','beyond 5 hours'),
+
+(4,5,'N/A','100%','less than 1 hour'),
+(4,4,'N/A','90-99.99%','1 hour'),
+(4,3,'N/A','80-89.99%','2 hours'),
+(4,2,'N/A','70-79.99%','3 hours'),
+(4,1,'N/A','below 70%','beyond 3 hours');
+
+-- BAC-TWG performance ratings example
+INSERT INTO other_performance_ratings (osi_id, rating, quality, efficiency, timeliness) VALUES
+(1,5,'with no revisions','100%','more than 2 days before the deadline'),
+(1,4,'N/A','90-99.99%','1-2 days before the deadline'),
+(1,3,'with minor revisions','80-89.99%','on the deadline'),
+(1,2,'N/A','70-79.99%','1-2 days beyond the deadline'),
+(1,1,'with major revisions','below 70%','more than 2 days beyond the deadline'),
+
+(2,5,'with no revisions','100%','more than 2 days before the deadline'),
+(2,4,'N/A','90-99.99%','1-2 days before the deadline'),
+(2,3,'with minor revisions','80-89.99%','on the deadline'),
+(2,2,'N/A','70-79.99%','1-2 days beyond the deadline'),
+(2,1,'with major revisions','below 70%','more than 2 days beyond the deadline');
